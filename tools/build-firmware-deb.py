@@ -31,7 +31,9 @@ PACKAGE = 'piano-local-firmware'
 # 0.5: includes the signed VPU35 Iris firmware from firmware/piano-iris.json.
 # 0.6: adds the BOE panel touch firmware next to the CSOT one (firmware/piano-input.json).
 # 0.7: includes the CDSP compute images and their split segments.
-VERSION = '0.7+os3.0.303.0'
+# 0.8: Wi-Fi firmware from OS4.0.6.0.XPYCNXM (WLAN.GNG.1.0.c2-00047 build .92 instead of .78); every
+# other file is still OS3.0.303.0.WPYCNXM, the baseline the version names.
+VERSION = '0.8+os3.0.303.0'
 SOURCE_DATE_EPOCH = 0
 
 
@@ -56,9 +58,10 @@ def main():
     repo = Path(__file__).resolve().parent.parent
     rows = firmware_payload.load_tree()
     locks = sorted(firmware_payload.REPO_FIRMWARE.glob('piano-*.json'))
-    builds = {json.loads(p.read_text()).get('stock_build') for p in locks} - {None}
-    if len(builds) != 1:
-        parser.error('The firmware locks must name one stock build')
+    # Each lock names the stock build its files come from; a subsystem may move to a newer build alone.
+    builds = {p.name: json.loads(p.read_text()).get('stock_build') for p in locks}
+    if not all(builds.values()):
+        parser.error('Every firmware lock must name its stock build')
     topologies = []
     for lock, given in (('diagnostic.json', args.topology), ('card.json', args.card_topology)):
         topology = json.loads((repo / 'device/audio' / lock).read_text())['topology']
@@ -84,7 +87,7 @@ def main():
             target.chmod(0o644)
         docs = stage / 'usr/share/doc' / PACKAGE
         docs.mkdir(parents=True)
-        inputs = {'stock_build': builds.pop(), 'files': rows,
+        inputs = {'stock_builds': builds, 'files': rows,
                   'topologies': [{k: t[k] for k in ('path', 'bytes', 'sha256')} for _, t in topologies]}
         (docs / 'inputs.json').write_text(json.dumps(inputs, indent=2) + '\n')
         (docs / 'copyright').write_text(

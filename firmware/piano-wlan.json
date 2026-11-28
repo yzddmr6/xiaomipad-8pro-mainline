@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "kind": "Pinned WCN7860 hw2.0 WLAN firmware identities for ath12k; not a redistribution license",
-  "stock_build": "OS3.0.303.0.WPYCNXM",
-  "source": "modem_a FAT image, image/peach directory, renamed to the ath12k request names: amss20.bin -> amss.bin, phy_ucode20.elf -> m3.bin, aux_ucode20.elf -> aux_ucode.bin, regdb_xiaomi.bin -> regdb.bin, qdss_trace_config_v2.cfg -> qdss.cfg, bd_p81.elf -> board.bin",
+  "stock_build": "OS4.0.6.0.XPYCNXM",
+  "source": "modem FAT image of the OS4.0.6.0.XPYCNXM full OTA, image/peach directory, renamed to the ath12k request names: amss20.bin -> amss.bin, phy_ucode20.elf -> m3.bin, aux_ucode20.elf -> aux_ucode.bin, regdb_xiaomi.bin -> regdb.bin, qdss_trace_config_v2.cfg -> qdss.cfg, bd_p81.elf -> board.bin",
   "selection": "board.bin is the stock China-region API 1 board file (bd_p81.elf) used as the fallback when no board-2.bin is present; qdss.cfg is only read by kernels carrying the QDSS download patches. The firmware reports an all-zero MAC address on this unit; the address comes from the per-device persist data at build time (never included here).",
   "files": {
     "ath12k/WCN7860/hw2.0/amss.bin": {
       "bytes": 6930496,
-      "sha256": "02bbc028f73229c96ccede7474b230d39d2186dc5d9db7737f69381b8dd33cac"
+      "sha256": "90e365a5371c7fb698943e45a0b26e60edbba17d4e9f1e5bf9fdc673538a97fc"
     },
     "ath12k/WCN7860/hw2.0/aux_ucode.bin": {
       "bytes": 61440,
-      "sha256": "22e2c787fba2d61dcf0fa24b8f901cfa070a421b08aa425157c521f9ddbb7d65"
+      "sha256": "28c4bd3137e223e9d9af67c84fc83e67f4c664fc9936bebe1eb9b3083b6eff5e"
     },
     "ath12k/WCN7860/hw2.0/board.bin": {
       "bytes": 125272,
@@ -19,7 +19,7 @@
     },
     "ath12k/WCN7860/hw2.0/m3.bin": {
       "bytes": 290816,
-      "sha256": "4d18de189e0a0a6b94b1215ee24ee65cf88bbc1a6b6069222cd1f7086e416f9b"
+      "sha256": "4bf06f45dd95b86b0ae9c9f281d6315b9d6bc846995dbee888ea9a2a00ad9327"
     },
     "ath12k/WCN7860/hw2.0/qdss.cfg": {
       "bytes": 6241,
@@ -27,7 +27,7 @@
     },
     "ath12k/WCN7860/hw2.0/regdb.bin": {
       "bytes": 24278,
-      "sha256": "4d9406782eb22e5ac9887f4456545a19660c134c9367ed3636a14b38a667146d"
+      "sha256": "6d6e4dbfa1e657ec26062a9ad594a1e549606451463c120d8c2404b257777bec"
     }
   }
 }

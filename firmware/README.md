@@ -7,7 +7,9 @@ CDSP 主镜像、DTB 与分段同样随仓库提供，构建不需要额外提�
 
 ## Origin
 
-All stock payloads come from stock build **OS3.0.303.0.WPYCNXM** and are byte-identical to the stock files.
+All stock payloads come from stock build **OS3.0.303.0.WPYCNXM**, except the Wi-Fi files, which come from
+**OS4.0.6.0.XPYCNXM** (a newer build of the same `WLAN.GNG.1.0.c2-00047` firmware; its board and QDSS files
+are unchanged). Every file is byte-identical to the stock file.
 Only the Wi-Fi files are renamed, to the names `ath12k` requests (the mapping is in `piano-wlan.json`).
 The source partitions are written by system updates and are the same on every unit with this build.
 Per-unit data is excluded under the [distribution policy](#distribution-policy).
@@ -19,7 +21,7 @@ Per-unit data is excluded under the [distribution policy](#distribution-policy).
 | `qcom/sm8750/xiaomi/piano/` | `gen80000_zap.mbn` (signed for this model) | `msm` zap shader | `odm_a`, `firmware/` | `piano-gpu.json` |
 | `qcom/sm8750/` | `vpu35_4v.mbn` (signed ELF32) | `qcom-iris` (SM8750 VPU35) | `odm_a`, `firmware/vpu35_4v.mbn` | `piano-iris.json` |
 | `qca/` | 27: `gngbtfw20.mbn`, `gngbtnv20.bin` and 25 board-specific `gngbtnv20.bXX` | `hci_qca` (WCN7860 Bluetooth, ROM 0x20) | `bluetooth_a` FAT, `image/` | `piano-bluetooth-rom20.json` |
-| `ath12k/WCN7860/hw2.0/` | `amss.bin`, `m3.bin`, `aux_ucode.bin`, `regdb.bin`, `qdss.cfg`, `board.bin` | `ath12k` (WCN7860 Wi-Fi) | `modem_a` FAT, `image/peach/` | `piano-wlan.json` |
+| `ath12k/WCN7860/hw2.0/` | `amss.bin`, `m3.bin`, `aux_ucode.bin`, `regdb.bin`, `qdss.cfg`, `board.bin` | `ath12k` (WCN7860 Wi-Fi) | OS4.0.6.0 `modem` FAT, `image/peach/` | `piano-wlan.json` |
 | `novatek/piano/` | `novatek_nt36532_piano_fw_csot.bin`, `novatek_nt36532_piano_fw_boe.bin` (CSOT and BOE panels; the driver picks one by panel ID) | `nt36532e-thp` (touch) | `odm_a`, `firmware/` | `piano-input.json` |
 | `nanosic/piano/` | `MCU_Upgrade.bin` | `hid-nanosic` (keyboard bridge) | `odm_a`, `firmware/` | `piano-input.json` |
 | `foursemi/piano/` | `fs19xx.fsm` (register preset of the four amplifiers) | `snd-soc-fs19xx` (speaker amplifiers) | `odm_a`, `firmware/` | `piano-audio.json` |
