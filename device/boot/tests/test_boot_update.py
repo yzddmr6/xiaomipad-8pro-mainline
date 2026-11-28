@@ -190,6 +190,18 @@ class Update(unittest.TestCase):
         self.assertFalse((self.root / 'var/lib/piano/switch/ubuntu.prev').exists())  # was piano2's set
         self.assertEqual(self.calls[-2][1:], ['to-ubuntu', '--only-if-ubuntu'])
 
+    def test_removed_owner_is_replaced_by_a_remaining_rc_kernel(self):
+        # Release kernels follow the mainline release candidates (7.4.0-rc2-piano109).
+        self.boots('ubuntu', '7.4.0-rc2-piano109')
+        self.installed = ['7.0.0-14-generic', '7.4.0-rc2-piano108']
+        (self.root / 'boot').mkdir()
+        (self.root / 'boot/initrd.img-7.4.0-rc2-piano108').touch()
+        (self.root / 'proc/cmdline').write_text(fp.UBUNTU_CMDLINE + '\n')
+        (self.root / 'sys/firmware/devicetree/base/compatible').write_bytes(b'xiaomi,piano\0qcom,sm8750\0')
+        self.assertEqual(self.remove('7.4.0-rc2-piano109'), 0)
+        self.assertIn(str(self.root / 'boot/vmlinuz-7.4.0-rc2-piano108'), self.calls[2])
+        self.assertEqual(self.store('ubuntu'), self.sum_text('new'))
+
     def test_removed_rollback_kernel_drops_only_the_rollback_set(self):
         self.boots('ubuntu', '7.2.6-piano2')
         self.boots('ubuntu.prev', RELEASE)

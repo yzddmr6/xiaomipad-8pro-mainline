@@ -294,7 +294,7 @@ def main(argv=None):
                              help='required kernel release (default: 7.2.6-piano8)')
     args = parser.parse_args(argv)
     try:
-        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+-piano[1-9][0-9]*', args.kernel_release):
+        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-rc[0-9]+)?-piano[1-9][0-9]*', args.kernel_release):
             parser.error('invalid --kernel-release')
         if args.action == 'judge':
             verdict = judge(args.capture_early.read_text(), args.capture_late.read_text() if args.capture_late else None,

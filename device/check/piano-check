@@ -68,12 +68,12 @@ def collect(local):
 
     kernel = local.read('/proc/sys/kernel/osrelease') or ''
     # Custom release suffixes can contain a builder's account or machine name.
-    if re.fullmatch(r'\d+\.\d+\.\d+-piano\d+', kernel):
+    if re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\d+)?-piano\d+', kernel):
         add('PASS', 'Kernel', kernel)
     else:
         add('WARN', 'Kernel', 'not a recognized piano release (custom suffix withheld)')
     packages = PACKAGES + (('piano-camera-loopback-' + kernel,)
-                           if re.fullmatch(r'\d+\.\d+\.\d+-piano\d+', kernel) else ())
+                           if re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\d+)?-piano\d+', kernel) else ())
     for package in packages:
         rc, value = local.run(['dpkg-query', '-W', '-f=${db:Status-Status} ${Version}', package])
         words = value.split()
