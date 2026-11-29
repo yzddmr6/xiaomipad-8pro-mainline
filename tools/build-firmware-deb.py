@@ -120,7 +120,7 @@ def main():
         subprocess.run(['dpkg-deb', '--root-owner-group', '--threads-max=1', '-Zxz', '--build', str(stage), str(partial)],
                        env=env, check=True)
     partial.replace(archive)
-    manifest = {'state': 'LOCAL_PACKAGE_BUILT_NOT_INSTALLED', 'stock_build': inputs['stock_build'],
+    manifest = {'state': 'LOCAL_PACKAGE_BUILT_NOT_INSTALLED', 'stock_builds': inputs['stock_builds'],
                 'package': PACKAGE, 'version': VERSION, 'firmware_files': len(rows),
                 'firmware_tree': ('repository firmware/' if args.firmware_tree.resolve() == firmware_payload.REPO_FIRMWARE
                                   else 'owner-supplied --firmware-tree'),
