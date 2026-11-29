@@ -1,6 +1,26 @@
 #!/bin/sh
 set -eu
-[ "$1" = configure ] && [ -z "${2:-}" ] || exit 0
+[ "$1" = configure ] || exit 0
+# Exact-version pins that releases up to 1.5.0 installed. Their owners' newer versions retire them, but
+# APT cannot install those versions while the pin holds, so a first-time setup from such a release
+# would keep the old desktop. Remove a pin only while the old owner still has it and it is unmodified
+# (the conffile or package checksum dpkg recorded); a pin anybody else wrote is left alone.
+for entry in piano-ubuntu-desktop:/etc/apt/preferences.d/piano-power-button-lock \
+             piano-ubuntu-desktop:/etc/apt/preferences.d/piano-resources \
+             piano-mesa:/etc/apt/preferences.d/piano-host-mesa; do
+    owner=${entry%%:*}; path=${entry#*:}
+    [ -f "$path" ] || continue
+    if ! dpkg-query -S "$path" 2>/dev/null | grep -q "^$owner\(:[a-z0-9]*\)\?: $path\$"; then continue; fi
+    want=$(dpkg-query -W -f='${Conffiles}\n' "$owner" 2>/dev/null | awk -v p="$path" '$1 == p {print $2}')
+    if [ -z "$want" ]; then
+        sums=$(dpkg-query --control-path "$owner" md5sums 2>/dev/null || true)
+        if [ -n "$sums" ]; then want=$(awk -v p="${path#/}" '$2 == p {print $1}' "$sums"); fi
+    fi
+    if [ -n "$want" ] && [ "$(md5sum < "$path" | cut -d' ' -f1)" = "$want" ]; then
+        rm -f -- "$path"
+    fi
+done
+[ -z "${2:-}" ] || exit 0
 rm -f /etc/apt/sources.list.d/piano-release.list
 rm -rf /var/lib/piano/releases
 # Older images installed the versioned payloads explicitly.
