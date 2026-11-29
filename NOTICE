@@ -484,3 +484,20 @@ the MIT license in device/camera/LICENSE.
 Ambient brightness curve: GreenTeodoro839, PR #23, https://github.com/yzddmr6/xiaomipad-8pro-mainline/pull/23 (824269d); original patch authors and trailers retained. Shared installer dependency handling: JackJunbao, OnePlus PR #21 (e2b7808).
 
 Screen-relative speaker routing follows zczyh0922's design and Erhai slot map: https://github.com/yzddmr6/onepluspad-2pro-mainline/issues/24 . The Piano slot map remains the board's own UCM mapping.
+
+Keyboard cover authentication (device/keyboard/auth)
+---------------------------------------------------
+main.c: from main.c of https://github.com/ianchb/sheng_devauth at
+bac03b5bcfefa1467ebad490edd910a6cef8a207, authors map220v and ianchb.
+Changes: the TA directory /usr/lib/piano-keyboard-auth, and a token is written
+back only when devauth returns status 0 or 0xaa00000d.
+include/IQSEEComCompat.h, include/IQSEEComCompatAppLoader.h and lib/*.a: from
+idl/ and libs/ of the same commit; the libraries are built from qualcomm/minkipc,
+quic/quic-teec and laurencelundblade/QCBOR, licences in lib/LICENSE.
+minkipc/: from https://github.com/qualcomm/minkipc at
+ff9eaf92d357ec35a54a7bf5d2465a5f818d73ea, Qualcomm Technologies, Inc. and/or its
+subsidiaries, BSD-3-Clause-Clear (LICENSES/BSD-3-Clause-Clear.txt). Change: the
+RPMB listener is read only (UFS counter and data reads; no eMMC device).
+generated/: generated from that commit's listenercbo IDL by mink-idl-compiler.
+devauth.mbn: the stock devauth trusted application, unmodified; stock payload
+policy as in firmware/README.md.

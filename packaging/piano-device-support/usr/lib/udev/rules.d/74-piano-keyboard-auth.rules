@@ -1,0 +1,3 @@
+# The keyboard authentication daemon starts on these two devices (piano-keyboard-auth.service).
+SUBSYSTEM=="misc", KERNEL=="nanosic_auth", TAG+="systemd"
+SUBSYSTEM=="tee", KERNEL=="tee0", TAG+="systemd"

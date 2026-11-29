@@ -258,6 +258,19 @@ def main():
                 p.chmod(0o755)
         copy(repo / 'device/virtualization/piano-gunyah-load', support, 'usr/libexec/piano/piano-gunyah-load', 0o755)
         copy(repo / 'device/check/piano-check', support, 'usr/bin/piano-check', 0o755)
+        # Keyboard cover authentication (device/keyboard/auth): cross-compiled with fixed flags against the
+        # vendored sources, headers and static libraries; the stock devauth TA beside it.
+        auth = repo / 'device/keyboard/auth'
+        daemon = support / 'usr/libexec/piano-keyboard-auth'
+        daemon.parent.mkdir(parents=True, exist_ok=True)
+        mink = 'minkipc/listeners'
+        subprocess.run(['aarch64-linux-gnu-gcc', '-O2', '-pthread', f'-ffile-prefix-map={auth}=.', '-o', str(daemon), 'main.c',
+                        *sorted(str(f.relative_to(auth)) for f in (auth / mink / 'librpmbservice').glob('*.c')),
+                        f'{mink}/listenercbo/src/CListenerCBO.c', '-Igenerated', f'-I{mink}/listenercbo/include', '-Iinclude',
+                        '-Iminkipc/libminkadaptor/include', '-Llib', '-lminkadaptor', '-lqcomtee', '-lqcbor'], cwd=auth, check=True)
+        daemon.chmod(0o755)
+        copy(auth / 'devauth.mbn', support, 'usr/lib/piano-keyboard-auth/devauth.mbn', 0o644)
+        copy(auth / 'README.md', support, 'usr/share/doc/piano-device-support/keyboard-auth.md', 0o644)
         copy(repo / 'device/boot/piano-emergency-android', support, 'usr/libexec/piano/piano-emergency-android', 0o755)
         copy(repo / 'device/boot/piano-boot-switch', support, 'usr/sbin/piano-boot-switch', 0o755)
         copy(repo / 'device/boot/piano-slot-success', support, 'usr/sbin/piano-slot-success', 0o755)
@@ -286,6 +299,14 @@ def main():
         busybox = re.search(r'^package=busybox-static_(\S+)_arm64\.deb$',
                             (repo / 'tools/fetch-busybox-arm64.sh').read_text(), re.M).group(1)
         support_third_party = [
+            (('usr/libexec/piano-keyboard-auth',),
+             'map220v; ianchb; Qualcomm Technologies, Inc. and/or its subsidiaries; Qualcomm Innovation Center, Inc.; '
+             'Laurence Lundblade and the QCBOR contributors; ' + PROJECT, 'BSD-3-Clause-Clear AND BSD-3-Clause',
+             'Built from device/keyboard/auth: main.c adapted from ianchb/sheng_devauth bac03b5 (map220v, ianchb);\n'
+             'the RPMB and listener sources of qualcomm/minkipc ff9eaf9 (BSD-3-Clause-Clear); the static libminkadaptor,\n'
+             'libqcomtee and libqcbor of sheng_devauth bac03b5 (minkipc, quic-teec, QCBOR; see lib/LICENSE). See NOTICE.'),
+            (('usr/lib/piano-keyboard-auth/devauth.mbn',), 'Respective rights holders of the stock firmware',
+             'LicenseRef-Proprietary-Firmware', 'The stock devauth trusted application (modem_a, OS3.0.303.0.WPYCNXM), unmodified.'),
             (('usr/libexec/piano/piano-pen-radio',), 'slwyts; ' + PROJECT,
              'BSD-2-Clause-Patent', 'Command sequencing adapted from Project-SunUEFI; see NOTICE.'),
             (('usr/share/piano/pen/p81c-radio.json',),
@@ -325,7 +346,7 @@ def main():
                 ' deb-systemd-invoke stop piano-debug.service >/dev/null || true\n'
                 ' deb-systemd-helper purge piano-debug.service >/dev/null\n'
                 ' deb-systemd-helper enable piano-slot-success.service '
-                'piano-debug-timeout.service piano-emergency-android.service piano-pen-radio.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
+                'piano-debug-timeout.service piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
                 # Shipped unit files change between versions (restart policy, dependencies);
                 # the running manager must read them before the next activation.
                 ' if [ -d /run/systemd/system ]; then systemctl --system daemon-reload >/dev/null || true; fi\n'
@@ -333,10 +354,10 @@ def main():
                 'fi\n',
                 prerm='#!/bin/sh\nset -e\ncase "$1" in remove|upgrade|deconfigure)\n' + BOOT_PYCACHE + ';;\nesac\n'
                       'if [ "$1" = remove ]; then\n'
-                      ' deb-systemd-invoke stop piano-emergency-android.service piano-pen-radio.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null || true\n'
-                      ' deb-systemd-helper disable piano-emergency-android.service piano-pen-radio.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\nfi\n',
+                      ' deb-systemd-invoke stop piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null || true\n'
+                      ' deb-systemd-helper disable piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\nfi\n',
                 postrm='#!/bin/sh\nset -e\nif [ "$1" = purge ]; then\n'
-                       ' deb-systemd-helper purge piano-emergency-android.service piano-pen-radio.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
+                       ' deb-systemd-helper purge piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
                        ' rm -- /var/lib/tablet-charge/behaviour 2>/dev/null || true\n'
                        ' rmdir /var/lib/tablet-charge 2>/dev/null || true\nfi\n',
                 recommends='openssh-server',  # developer mode only; piano-devmode refuses without sshd

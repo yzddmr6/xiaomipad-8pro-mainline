@@ -1,0 +1,12 @@
+[Unit]
+Description=Piano keyboard cover authentication
+Documentation=file:///usr/share/doc/piano-device-support/keyboard-auth.md
+Requires=dev-nanosic_auth.device dev-tee0.device
+After=dev-nanosic_auth.device dev-tee0.device
+
+[Service]
+ExecStart=/usr/libexec/piano-keyboard-auth
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
