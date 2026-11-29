@@ -127,6 +127,7 @@ int main() {
 		ssize_t n = read(fd, &req, sizeof(req));
 		if (n != sizeof(req)) {
 			syslog(LOG_ERR, "Wrong size of kernel request, expected=%lu got=%zd\n", sizeof(req), n);
+			ret = 1;
 			break;
 		}
 		syslog(LOG_DEBUG, "Got UID and keyboard challenge!\n");
@@ -167,6 +168,7 @@ int main() {
 		n = write(fd, buffer_recv + 8, 16);
 		if (n != 16) {
 			syslog(LOG_ERR, "Wrong size of kernel response, expected=%d got=%zd\n", 16, n);
+			ret = 1;
 			break;
 		}
 		syslog(LOG_INFO, "Sent pad token to kernel driver\n");

@@ -490,7 +490,8 @@ Keyboard cover authentication (device/keyboard/auth)
 main.c: from main.c of https://github.com/ianchb/sheng_devauth at
 bac03b5bcfefa1467ebad490edd910a6cef8a207, authors map220v and ianchb.
 Changes: the TA directory /usr/lib/piano-keyboard-auth, and a token is written
-back only when devauth returns status 0 or 0xaa00000d.
+back only when devauth returns status 0 or 0xaa00000d; a failed driver read or
+write exits with status 1.
 include/IQSEEComCompat.h, include/IQSEEComCompatAppLoader.h and lib/*.a: from
 idl/ and libs/ of the same commit; the libraries are built from qualcomm/minkipc,
 quic/quic-teec and laurencelundblade/QCBOR, licences in lib/LICENSE.
