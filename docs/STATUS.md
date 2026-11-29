@@ -1,6 +1,6 @@
 # Release history and current support
 
-Current release: **v1.6.4**. See the [README](../README.en.md#hardware-support) or
+Current release: **v1.6.5**. See the [README](../README.en.md#hardware-support) or
 [中文 README](../README.md#硬件支持) for the hardware support tables and usage instructions.
 
 ## Current support
@@ -39,6 +39,12 @@ verified on this unit; later versions were tested on the installed system. These
 results do not establish support for other models, capacities or accessories.
 
 ## Completed work by release
+
+### v1.6.5
+
+蓝牙改用本机的板级射频参数，扫描能收到周围设备的广播，外设稍远不再断开。Wi-Fi 固件更新为 HyperOS 4.0.6.0 中同一分支的新构建，有用户报告旧固件下每次开机出现的 SMMU 故障随之消失；WCN7860 补齐同系列芯片的设备参数，挂起时正在扫描的情况下唤醒后扫描不再卡住。触摸被取消后应用仍按这次触摸移动或调整窗口时，GNOME Shell 不再崩溃。`piano-check` 和启动镜像更新工具识别发行候选内核版本号；新装系统预装 GunyahVM 1.7.0。
+
+Bluetooth uses this board's own RF parameters, so scans receive advertisements from nearby devices and peripherals no longer drop at short range. The Wi-Fi firmware is a newer build of the same branch from HyperOS 4.0.6.0; a user reports that the SMMU faults logged on every boot with the old firmware are gone. The WCN7860 gets the device parameters of its sibling chips, and a scan that was running at suspend no longer hangs after resume. GNOME Shell no longer crashes when an application asks to move or resize a window with a touch the system has cancelled. `piano-check` and the boot image update tool recognize release-candidate kernel versions; new installations include GunyahVM 1.7.0.
 
 ### v1.6.4
 
