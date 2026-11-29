@@ -15,9 +15,11 @@ for directory, entries in [(Path.cwd(), lock['files']), (recipe, lock['patches']
 PY
 dpkg-source -x mutter_50.1-0ubuntu2.5.dsc mutter
 cd mutter
-patch=native-release-power-save-onscreens-in-dispose.patch
-cp "$recipe/$patch" debian/patches/
-printf '\n%s\n' "$patch" >>debian/patches/series
+printf '\n' >>debian/patches/series
+for patch in native-release-power-save-onscreens-in-dispose.patch ignore-cancelled-touch-grabs.patch; do
+  cp "$recipe/$patch" debian/patches/
+  printf '%s\n' "$patch" >>debian/patches/series
+done
 { cat "$recipe/changelog-entry"; echo; cat debian/changelog; } >debian/changelog.new
 mv debian/changelog.new debian/changelog
 dpkg-buildpackage -b -us -uc

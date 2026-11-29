@@ -1,6 +1,6 @@
 {
   "base_version": "50.1-0ubuntu2.5",
-  "local_version": "50.1-0ubuntu2.5+sm8750.1",
+  "local_version": "50.1-0ubuntu2.5+sm8750.2",
   "snapshot": "20261113T000000Z",
   "files": [
     {
@@ -26,7 +26,11 @@
     {
       "file": "native-release-power-save-onscreens-in-dispose.patch",
       "sha256": "21a9b016a38b634c974fd46974c35c01ed82f37581719f75915484efd4550a3d"
+    },
+    {
+      "file": "ignore-cancelled-touch-grabs.patch",
+      "sha256": "6dca11cc70965fd7dc8c0fad55d56ab4c62d9312c743951aa9f075b1b5e2f5b5"
     }
   ],
-  "exit_condition": "Remove when Ubuntu ships equivalent native renderer cleanup and logout passes on both tablets."
+  "exit_condition": "native-release-power-save-onscreens-in-dispose.patch: remove when Ubuntu ships equivalent native renderer cleanup and logout passes on both tablets. ignore-cancelled-touch-grabs.patch: remove when the Ubuntu touch patch (wayland-touch-Expose-the-current-touch-surface.patch) checks for a cancelled sequence in touch_can_grab_surface()."
 }

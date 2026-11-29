@@ -1,3 +1,9 @@
+mutter (50.1-0ubuntu2.5+sm8750.2) resolute; urgency=medium
+
+  * Ignore cancelled touch sequences when a client requests a touch grab.
+
+ -- yzddmr6 <46088090+yzddmr6@users.noreply.github.com>  Sun, 29 Nov 2026 10:30:00 +0800
+
 mutter (50.1-0ubuntu2.5+sm8750.1) resolute; urgency=medium
 
   * Release native power-save page flips during renderer disposal.
