@@ -179,7 +179,10 @@ def fastboot_succeeded(returncode, output):
 def factory_actions(source):
     """Plan only for the exact factory script observed in OS3.303 and OS4.5."""
     require(digest(source) == FACTORY_SHA256, 'factory script is not the audited script')
-    actions = [dict(action='erase', target='userdata', condition='explicit full-data-wipe authorization')]
+    # frp goes with userdata: the key that releases factory reset protection lives in userdata, and
+    # without it Android can no longer set a screen lock. Android rebuilds frp at boot.
+    actions = [dict(action='erase', target='userdata', condition='explicit full-data-wipe authorization'),
+               dict(action='erase', target='frp', condition='previous commands succeeded')]
     for number, raw in enumerate(source.decode('utf-8').splitlines(), 1):
         line = raw.strip()
         if not re.match(r'^fastboot \$\* (flash|erase|set_active|reboot)(?:\s|$)', line):
@@ -189,7 +192,7 @@ def factory_actions(source):
         action, target, image = match.groups()
         actions.append(dict(action=action, target=target, image=image, source_line=number,
                             condition='getvar crc is explicitly 1' if number in (17, 19) else 'previous commands succeeded'))
-    require(len(actions) == 56, 'unexpected factory command count')
+    require(len(actions) == 2 + 55, 'unexpected factory command count')
     return actions
 
 

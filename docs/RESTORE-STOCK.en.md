@@ -136,9 +136,12 @@ reboot only on success. This experiment explicitly erased the expanded userdata 
 metadata and flashed OS4. No additional host `mkfs` or speculative `fastboot format` was used.
 `_ab` includes both slots; it does not mean A only. Do not use a lock script, write `persist`/calibration,
 or change GPT again.
+After erasing userdata, also run `fastboot -s <SERIAL> erase frp`; otherwise a tablet that had a screen lock
+can no longer set one in Android (see the [installation troubleshooting](INSTALL.en.md#troubleshooting)).
+Android rebuilds `frp` at boot.
 
 Optionally pass the exact audited `flash_all.sh` as `--factory-script /private/rom/flash_all.sh` to the
-offline tool: it only produces the additional userdata erase plus the 55 original actions for review.
+offline tool: it only produces the additional userdata and frp erases plus the 55 original actions for review.
 The two CRC actions require an explicit `crc: 1`. **A script hash does not identify the ROM build**:
 these two builds shared a script, so verify the whole ROM and every image independently.
 Unrecognized scripts are refused. Stop on failure without automatic retries, slot changes, reboot or relock.

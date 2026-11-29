@@ -8,7 +8,7 @@
 
 ## 先读
 
-- **会清除全部 Android 数据。** `userdata` 被缩小并重建，`metadata` 被清空。
+- **会清除全部 Android 数据。** `userdata` 被缩小并重建，`metadata` 与 `frp`（恢复出厂保护记录）被清空。
 - **只测试过一台。** 型号 25091RP04C（国行）、512 GB UFS、A 槽原厂版本 `OS3.0.303.0.WPYCNXM`。
   其他型号、容量和原厂版本未测试；预构建启动镜像组只适用于 `OS3.0.303.0.WPYCNXM`。
 - **Bootloader 必须已解锁**，通过小米官方流程。
@@ -337,6 +337,7 @@ mkfs.ext4 -L linux_data data.ext4 && img2simg -s data.ext4 data.sparse.img     #
 ```bash
 fastboot -s <SERIAL> erase userdata
 fastboot -s <SERIAL> erase metadata
+fastboot -s <SERIAL> erase frp
 python3 "$REPO/tools/sparse_image.py" summary "$RELEASE/rootfs/root.sparse.img" data.sparse.img   # 平板将写入的量
 fastboot -s <SERIAL> flash linux_rootfs "$RELEASE/rootfs/root.sparse.img"   # 数分钟；写入 8.7 至 10.1 GB
 fastboot -s <SERIAL> flash linux_data data.sparse.img                      # 数秒
@@ -346,7 +347,8 @@ fastboot -s <SERIAL> flash linux_data data.sparse.img                      # 数
 平板只写稀疏镜像中实际使用的块（约 9 GB），跳过空闲块；`img2simg -s` 同样不写 `data.sparse.img` 的空闲块。
 
 **`OKAY` 不代表写入已完成。** 引导程序在数据传完时即应答，随后在后台继续写入；下一条 Fastboot 命令会等它写完。命令等待期间不要拔线、复位或关机，已返回 `OKAY` 的写入不要重复。
-Android 下次启动时重建 `userdata` 与 `metadata`；全部 Android 数据（包括 root 管理器的配置）都会丢失。
+Android 下次启动时重建 `userdata`、`metadata` 与 `frp`；全部 Android 数据（包括 root 管理器的配置）都会丢失。
+`frp` 必须和 `userdata` 一起擦除：它保存着之前 Android 锁屏留下的恢复出厂保护记录，解除保护所需的密钥存放在 `userdata` 里，随它一起被清除。只擦 `userdata` 的话，之前设过锁屏的平板在 Android 中无法再设置锁屏，也就无法录入指纹和人脸。
 
 ## 8. 可选：不写 A 槽先试启动
 
@@ -525,6 +527,8 @@ piano-devmode status       # 预期 "developer mode: disabled, inactive"
 
 ## 排障
 
+- **Android 无法设置锁屏，指纹、人脸也录不进去。** 清除 Android 数据时没有一并擦除 `frp`，恢复出厂保护仍处于激活状态。
+  进入 Fastboot 执行 `fastboot -s <SERIAL> erase frp`，再 `fastboot -s <SERIAL> reboot`；Android 启动时会重建 `frp`，之后即可设置锁屏。不影响 Android 和 Linux 的数据。
 - **没有声音。** 先查内核日志：`sudo journalctl -k -b | grep -E 'crash detected in adsp|sns_watchdog'`。
   反复出现说明传感器服务在让音频 DSP 不断重启。同一次启动中 DSP 崩溃满三次、且至少一次来自 `sns_watchdog` 时，
   传感器服务会把 registry 移到

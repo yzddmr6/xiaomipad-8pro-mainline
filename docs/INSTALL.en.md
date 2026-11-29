@@ -8,7 +8,7 @@ Every release uses this installation procedure. Existing installations should fo
 
 ## Read first
 
-- **All Android data is erased.** `userdata` is shrunk and re-created, `metadata` is cleared.
+- **All Android data is erased.** `userdata` is shrunk and re-created; `metadata` and `frp` (the factory reset protection record) are cleared.
 - **One tested unit.** Model 25091RP04C (China), 512 GB UFS, stock build `OS3.0.303.0.WPYCNXM` on
   slot A. Other models, capacities and stock builds are untested; the prebuilt boot set fits
   `OS3.0.303.0.WPYCNXM` only.
@@ -371,6 +371,7 @@ Erase Android's data and write both filesystems:
 ```bash
 fastboot -s <SERIAL> erase userdata
 fastboot -s <SERIAL> erase metadata
+fastboot -s <SERIAL> erase frp
 python3 "$REPO/tools/sparse_image.py" summary "$RELEASE/rootfs/root.sparse.img" data.sparse.img   # what the tablet will write
 fastboot -s <SERIAL> flash linux_rootfs "$RELEASE/rootfs/root.sparse.img"   # a few minutes; 8.7 to 10.1 GB written
 fastboot -s <SERIAL> flash linux_data data.sparse.img                      # seconds
@@ -380,6 +381,8 @@ fastboot -s <SERIAL> flash linux_data data.sparse.img                      # sec
 The tablet writes only the blocks the filesystem actually uses (about 9 GB) and skips the free blocks; `img2simg -s` likewise skips the free blocks of `data.sparse.img`.
 
 **`OKAY` does not mean the write is complete.** The bootloader answers as soon as the data has arrived and keeps writing in the background; the next Fastboot command waits for it. Do not unplug, reset or power off while a command waits, and do not repeat a write that returned `OKAY`.
+
+Erase `frp` together with `userdata`: it holds the factory reset protection record left by the previous Android screen lock, and the key that releases it lives in `userdata`, so it is erased with it. If only `userdata` is erased, a tablet that had a screen lock can no longer set one in Android, and therefore cannot enroll fingerprints or faces. Android rebuilds `userdata`, `metadata` and `frp` at its next boot.
 
 ## 8. Optional: test-boot without writing slot A
 
@@ -583,6 +586,10 @@ the host ([FLASHING.en.md](FLASHING.en.md#from-the-host-piano-switchpy)).
 
 ## Troubleshooting
 
+- **Android cannot set a screen lock, so fingerprints and faces cannot be enrolled.** Android's data was erased
+  without `frp`, so factory reset protection is still active. In Fastboot run `fastboot -s <SERIAL> erase frp`,
+  then `fastboot -s <SERIAL> reboot`. Android rebuilds `frp` at boot and the screen lock can then be set.
+  Android and Linux data are not affected.
 - **No sound.** Check the kernel log first:
   `sudo journalctl -k -b | grep -E 'crash detected in adsp|sns_watchdog'`. Repeated lines mean the
   sensor service keeps restarting the audio DSP. Once the DSP has crashed three times in a boot, at

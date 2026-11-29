@@ -119,9 +119,10 @@ sgdisk -p "$DISK"
 本次先 `fastboot -s <SERIAL> erase userdata`，再按审核的普通原厂流程重建 userdata／metadata、
 刷入全套 OS4 镜像；没有额外主机 `mkfs` 或猜测 `fastboot format`。
 `_ab` 明确包括双槽，不能理解成只写 A；不使用 lock 版，不刷 `persist`／校准分区，不改 GPT。
+清空 userdata 后还要 `fastboot -s <SERIAL> erase frp`，否则之前设过锁屏的平板在 Android 中无法再设置锁屏（原因见[安装指南排障](INSTALL.md#排障)）；Android 启动时会重建 `frp`。
 
 可用 `--factory-script /private/rom/flash_all.sh` 向离线工具提供上述固定指纹脚本，
-仅导出额外 erase userdata 加原厂 55 条动作的审阅计划；CRC 两项仅在明确 `crc: 1` 时执行。
+仅导出额外的 erase userdata、erase frp 加原厂 55 条动作的审阅计划；CRC 两项仅在明确 `crc: 1` 时执行。
 **脚本指纹不代表 ROM 版本**：本次两个版本脚本相同，仍须独立校验整个 ROM 和全部镜像。
 未知新版脚本工具会拒绝；不要跳过审核。失败即停，不自动重试、切槽、重启或回锁。
 

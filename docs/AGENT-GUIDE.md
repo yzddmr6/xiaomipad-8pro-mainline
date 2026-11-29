@@ -499,6 +499,7 @@ fastboot -s <SERIAL> getvar partition-size:linux_rootfs   # 预期 "0xf00000000"
 fastboot -s <SERIAL> getvar partition-size:linux_data     # linux_data 块数 x 4096：512 GB 机型预期 "0x32517fb000"
 fastboot -s <SERIAL> erase userdata
 fastboot -s <SERIAL> erase metadata
+fastboot -s <SERIAL> erase frp
 fastboot -s <SERIAL> flash linux_rootfs out/install/root.sparse.img
 fastboot -s <SERIAL> flash linux_data out/install/data.sparse.img
 # 预期每个 Sending 与 Writing 行均为 "OKAY"，最后 "Finished."

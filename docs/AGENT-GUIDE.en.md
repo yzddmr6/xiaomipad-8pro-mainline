@@ -539,6 +539,7 @@ fastboot -s <SERIAL> getvar partition-size:linux_rootfs   # expect "0xf00000000"
 fastboot -s <SERIAL> getvar partition-size:linux_data     # linux_data blocks x 4096: "0x32517fb000" on the 512 GB unit
 fastboot -s <SERIAL> erase userdata
 fastboot -s <SERIAL> erase metadata
+fastboot -s <SERIAL> erase frp
 fastboot -s <SERIAL> flash linux_rootfs out/install/root.sparse.img
 fastboot -s <SERIAL> flash linux_data out/install/data.sparse.img
 # expect "OKAY" on every Sending and Writing line, then "Finished."
