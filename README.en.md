@@ -231,6 +231,8 @@ A host write resets slot A's retry counter; the next Ubuntu boot marks the slot 
 
 **After Initial Setup.** Initial Setup sets the hostname from its *Computer* field; change it later with `sudo hostnamectl hostname --static <name>`. Run `sudo apt update` before the first `apt install`: the image ships without package indexes.
 
+**Android cannot set a screen lock or fingerprint after installation.** Installation steps before 1.6.5 erased `userdata` but not `frp`, so Android's factory reset protection stayed active. In Fastboot (Power + Volume Down), run `fastboot -s <serial> erase frp`, then boot; Ubuntu and Android data are not affected.
+
 **Self-check.** Run `piano-check` for local status, or `piano-check --markdown` for an issue-ready summary. It needs no root privileges and omits device serials, radio addresses, network names and account names.
 
 ## Development and Contributions

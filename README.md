@@ -229,6 +229,8 @@ fastboot -s <serial> reboot
 
 **初始设置之后。** 初始设置会把「计算机」栏设为主机名，之后可用 `sudo hostnamectl hostname --static <名字>` 修改。第一次 `apt install` 之前先 `sudo apt update`，镜像不带软件包索引。
 
+**装完后 Android 设不了锁屏或指纹。** 1.6.5 以前的安装步骤只清了 `userdata`，没有清 `frp`，Android 的出厂重置保护还在。进入 Fastboot（电源 + 音量下）运行 `fastboot -s <serial> erase frp`，再开机即可，不影响 Ubuntu 和 Android 的数据。
+
 **自检。** 运行 `piano-check` 查看本地状态，或运行 `piano-check --markdown` 生成可贴入 issue 的自检摘要；不需要 root，摘要不含设备序列号、无线地址、网络名或用户名。
 
 ## 开发与贡献
