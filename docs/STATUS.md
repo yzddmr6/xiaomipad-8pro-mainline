@@ -40,6 +40,12 @@ results do not establish support for other models, capacities or accessories.
 
 ## Completed work by release
 
+### v1.6.6
+
+被系统强杀或退出时被信号打断的 GPU 程序，不再留下要到重启才释放的图形缓冲区和共享内存。开发者模式的 USB 连接按平板实际取用的电流声明功耗；新装系统预装 GunyahVM 1.8.0。
+
+GPU applications that the system kills, or whose exit is interrupted by a signal, no longer leave graphics buffers and shared memory that stay allocated until a restart. The developer mode USB connection declares the current the tablet actually draws, and new installations include GunyahVM 1.8.0.
+
 ### v1.6.5
 
 蓝牙改用本机的板级射频参数，扫描能收到周围设备的广播。Wi-Fi 固件更新为 HyperOS 4.0.6.0 中同一分支的新构建，有用户报告旧固件下每次开机出现的 SMMU 故障随之消失；WCN7860 补齐同系列芯片的设备参数，挂起时正在扫描的情况下唤醒后扫描不再卡住。触摸被取消后应用仍按这次触摸移动或调整窗口时，GNOME Shell 不再崩溃。系统按原厂方式应答键盘保护套的认证请求。安装步骤清空 `userdata` 时一并清除 `frp`，双系统的 Android 能设锁屏和指纹。`piano-check` 和启动镜像更新工具识别带 rc 的内核版本号；新装系统预装 GunyahVM 1.7.0。
