@@ -18,7 +18,9 @@ echo "$serial" >"$g/strings/0x409/serialnumber"
 echo 'piano Linux development' >"$g/strings/0x409/manufacturer"
 echo 'RAM diagnostics' >"$g/strings/0x409/product"
 echo "$mode diagnostics" >"$g/configs/c.1/strings/0x409/configuration"
-echo 100 >"$g/configs/c.1/MaxPower"
+# The tablet charges from this port; composite.c reports 500 mA on high
+# speed and 896 mA on SuperSpeed (the USB 2.0 and 3.x limits).
+echo 900 >"$g/configs/c.1/MaxPower"
 if [ "$mode" = ncm ]; then
 	. /etc/piano-network
 	function=ncm.usb0

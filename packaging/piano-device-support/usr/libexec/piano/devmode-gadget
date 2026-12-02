@@ -76,7 +76,9 @@ start() {
 	echo 'piano Linux development' >"$g/strings/0x409/manufacturer"
 	echo 'Developer mode' >"$g/strings/0x409/product"
 	echo 'NCM developer mode' >"$c/strings/0x409/configuration"
-	echo 100 >"$c/MaxPower"
+	# The tablet charges from this port; composite.c reports 500 mA on
+	# high speed and 896 mA on SuperSpeed (the USB 2.0 and 3.x limits).
+	echo 900 >"$c/MaxPower"
 	echo "$PIANO_DEVICE_MAC" >"$f/dev_addr"
 	echo "$PIANO_HOST_MAC" >"$f/host_addr"
 	ln -s "$f" "$c/ncm.usb0"
