@@ -319,6 +319,12 @@ https://github.com/systemd/systemd
 src/udev/udev-manager.c, GPL-2.0-or-later; LICENSES/systemd-GPL-2.0-or-later.txt.
 Pinned source and hashes: ubuntu/systemd/source.json.
 
+Files: ubuntu/ibus/engineproxy-cancel-use-after-free.patch, ibus commit
+14ec1665333d74cc696453e4ba12bc10840dabd1, Jianfei Guo, https://github.com/ibus/ibus
+bus/engineproxy.c and bus/test-engineproxy.c, LGPL-2.1-or-later; ubuntu/ibus/COPYING.
+Change: the bus/meson.build hunk is left out for 1.5.34~rc2.
+Pinned source and hashes: ubuntu/ibus/source.json.
+
 Files: ubuntu/gnome-settings-daemon/ and ubuntu/gnome-control-center/ patches.
 Pinned Ubuntu GNOME 50 source versions, archive and patch hashes: source.json
 in each directory. GPL-2.0-or-later, original per-file copyrights and COPYING.

@@ -1,0 +1,45 @@
+{
+  "base_version": "1.5.34~rc2-1ubuntu0.1",
+  "local_version": "1.5.34~rc2-1ubuntu0.1+sm8750.1",
+  "snapshot": "20261201T000000Z",
+  "files": [
+    {
+      "file": "ibus_1.5.34~rc2-1ubuntu0.1.debian.tar.xz",
+      "bytes": 31964,
+      "sha256": "9c0c7af16fd66fe7e0a74bb205c784097938ccbfa992f32e618668f47fc6ee09",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/pool/main/i/ibus/ibus_1.5.34~rc2-1ubuntu0.1.debian.tar.xz"
+    },
+    {
+      "file": "ibus_1.5.34~rc2-1ubuntu0.1.dsc",
+      "bytes": 3187,
+      "sha256": "ee82e4eaee21480a28f920e6da49610fd10ff29a1529fde16d3c3b0920606faa",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/pool/main/i/ibus/ibus_1.5.34~rc2-1ubuntu0.1.dsc"
+    },
+    {
+      "file": "ibus_1.5.34~rc2.orig.tar.gz",
+      "bytes": 4507158,
+      "sha256": "6b94af30b257cb8d54fcbb0e72d56d0f2b7a4a62f4632459ee88ba078d28793d",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/pool/main/i/ibus/ibus_1.5.34~rc2.orig.tar.gz"
+    }
+  ],
+  "authentication": {
+    "chain": "Ubuntu Archive InRelease -> Sources SHA256 -> DSC/orig/debian archives SHA256",
+    "inrelease_url": "https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/dists/resolute-updates/InRelease",
+    "inrelease_sha256": "ba8c48a49b8ac9edefc9a4d64aaf7576b941b1eb34693c03586285c7f238e663",
+    "sources_url": "https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/dists/resolute-updates/main/source/Sources.xz",
+    "sources_sha256": "828fba5fa1c28a07dfb225c97e13aec549567e6608966e7616eba639958a7431",
+    "archive_key_fingerprint": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+    "keyring_sha256": "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31",
+    "dsc_maintainer_signature": "Not separately verified"
+  },
+  "patches": [
+    {
+      "file": "engineproxy-cancel-use-after-free.patch",
+      "sha256": "3839dabdb61a656e455b75b2113b87e7f51453086de826645e4c6ed3f1bdee1a",
+      "upstream_commit": "14ec1665333d74cc696453e4ba12bc10840dabd1",
+      "upstream_url": "https://github.com/ibus/ibus/commit/14ec1665333d74cc696453e4ba12bc10840dabd1",
+      "license": "LGPL-2.1-or-later"
+    }
+  ],
+  "exit_condition": "Remove when the selected Ubuntu resolute ibus source contains upstream 14ec1665 (ibus 1.5.35 or a backport); retire the exact desktop dependencies on the eight ibus binaries together."
+}

@@ -52,6 +52,17 @@ reboot brightness check. Drop the backport once Ubuntu ships gnome-shell 51 or a
 and each project patch once upstream handles the same case: where automatic brightness starts on a
 monitor without a saved value, and saving the brightness of a panel without an EDID.
 
+## Input method daemon (ibus)
+
+[ibus](ibus/source.json) carries upstream `14ec1665` (ibus#2957): when gnome-shell switches input
+engines in quick succession, a cancelled engine request could be completed twice and ibus-daemon
+crashed. The patch is the upstream commit with its regression test, without the `bus/meson.build`
+hunk that 1.5.34~rc2 does not use. Build it from its source lock with `build-source.sh` as for
+mutter. The desktop package depends on the exact version of the eight ibus binaries installed by
+default, pinned by [ibus/SHA256SUMS](ibus/SHA256SUMS), so Ubuntu's ibus updates are held back until
+they are rebuilt. Drop the override when Ubuntu resolute ships ibus 1.5.35 or a backport of
+`14ec1665`.
+
 ## 宿主 Mesa 与发布批次
 
 宿主 Mesa 的发行版打包基线、快照和认证链见

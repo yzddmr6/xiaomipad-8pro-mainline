@@ -1,0 +1,9 @@
+ibus (1.5.34~rc2-1ubuntu0.1+sm8750.1) resolute; urgency=medium
+
+  * Apply upstream 14ec1665 (ibus#2957): stop waiting for the engine factory
+    and the timeout once an engine request is cancelled, so the request is
+    completed only once. Fixes the ibus-daemon crash in
+    create_engine_ready_cb() when gnome-shell switches engines in quick
+    succession.
+
+ -- yzddmr6 <46088090+yzddmr6@users.noreply.github.com>  Wed, 02 Dec 2026 19:30:00 +0800
