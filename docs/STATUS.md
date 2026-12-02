@@ -1,6 +1,6 @@
 # Release history and current support
 
-Current release: **v1.6.5**. See the [README](../README.en.md#hardware-support) or
+Current release: **v1.6.6**. See the [README](../README.en.md#hardware-support) or
 [中文 README](../README.md#硬件支持) for the hardware support tables and usage instructions.
 
 ## Current support
