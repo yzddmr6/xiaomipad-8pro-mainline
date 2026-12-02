@@ -525,6 +525,12 @@
       "kernel_commit": "d9d5ae101a165f681bc870ee54938ac351a16634",
       "config_sha256": "5cfa15f553c624d01e96bfe85a201e552bf9b50157233f85829c95dc53f8ba01",
       "upload": 1
+    },
+    {
+      "kernel_release": "7.4.0-rc2-piano112",
+      "kernel_commit": "923afcd8b90b809a1a2925408b03434fe92df3ce",
+      "config_sha256": "672b6def366278ebfcc40c382761f82cdac830af9ded8c32ee8e6273aa4bea83",
+      "upload": 1
     }
   ]
 }
