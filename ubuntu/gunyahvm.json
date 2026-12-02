@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "version": "1.7.0-1",
+  "version": "1.8.0-1",
   "desktop_id": "io.github.yzddmr6.GunyahVM.desktop",
   "packages": [
     {
       "package": "gunyahvm",
-      "version": "1.7.0-1",
+      "version": "1.8.0-1",
       "architecture": "arm64",
-      "file": "gunyahvm_1.7.0-1_arm64.deb",
-      "url": "https://github.com/yzddmr6/GunyahVM/releases/download/v1.7.0/gunyahvm_1.7.0-1_arm64.deb",
-      "sha256": "9ba1497525b3dad96b46f2f953a348b46af6d15d4bcce0ec9c9f8fc782929cae"
+      "file": "gunyahvm_1.8.0-1_arm64.deb",
+      "url": "https://github.com/yzddmr6/GunyahVM/releases/download/v1.8.0/gunyahvm_1.8.0-1_arm64.deb",
+      "sha256": "c28e2cf713b7c5320efa0ac810e9fe5aa20d2e0c0491c6baaf1bd88bf0695ad5"
     }
   ],
-  "release_url": "https://github.com/yzddmr6/GunyahVM/releases/tag/v1.7.0",
+  "release_url": "https://github.com/yzddmr6/GunyahVM/releases/tag/v1.8.0",
   "dependencies": [
     {
       "package": "gir1.2-casilda-1.0",
