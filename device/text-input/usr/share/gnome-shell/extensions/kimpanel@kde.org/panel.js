@@ -124,6 +124,15 @@ export class InputPanel extends GObject.Object {
                         if (!widget.ignore_focus)
                             this._candidateClicked(widget);
                     });
+                // Clutter hands a touch to shell actors as touch events, never as
+                // button events: without this a touchscreen cannot pick a candidate.
+                item._touchId = item.connect('touch-event', (widget, event) => {
+                    if (widget.ignore_focus)
+                        return Clutter.EVENT_PROPAGATE;
+                    if (event.type() === Clutter.EventType.TOUCH_END)
+                        this._candidateClicked(widget);
+                    return Clutter.EVENT_STOP;
+                });
                 item._enterEventId = item.connect('enter-event', (widget) => {
                     if (!widget.ignore_focus)
                         widget.add_style_pseudo_class('hover');
@@ -134,6 +143,7 @@ export class InputPanel extends GObject.Object {
                 });
                 item._labelDestroyId = item.connect('destroy', () => {
                     item.disconnect(item._buttonReleaseId);
+                    item.disconnect(item._touchId);
                     item.disconnect(item._enterEventId);
                     item.disconnect(item._leaveEventId);
                     item.disconnect(item._labelDestroyId);
