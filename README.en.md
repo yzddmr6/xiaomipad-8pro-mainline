@@ -152,6 +152,7 @@ Current support and improvements by release are in [docs/STATUS.md](docs/STATUS.
 | System monitor | GNOME Resources | ✅ works | The task manager shows per-core CPU frequency and temperature, the GPU model, frequency, temperature and utilisation, per-application GPU usage, and the temperature of each battery; a Temperature page lists every temperature sensor by device with history graphs |
 | Touchscreen | Novatek NT36532E (THP over SPI) | ✅ works | Single- and multi-finger touch and gestures at 60/90/120/144 Hz and after screen off/on and suspend; the panel type (CSOT or BOE) is detected automatically and loads its own touch firmware and orientation |
 | Magnetic keyboard | Nanosic WN8030 | ✅ works | Typing, key wake with the screen off and wake from suspend, restoring keyboard backlight on reconnection |
+| Input methods | IBus / Fcitx 5 | ✅ works | IBus by default; with an fcitx5-based input method installed (such as WowType or Rime), Fcitx 5 takes over from login, its candidate window follows the cursor and candidates can be picked by touch; an optional tablet on-screen keyboard (off by default) |
 | Stylus | M80p | ✅ works | Pressure, hover and both barrel buttons |
 | Infrared transmitter | SE15 | ✅ works | Transmit pulses with ir-ctl |
 
