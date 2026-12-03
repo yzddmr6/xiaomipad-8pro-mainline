@@ -1,0 +1,42 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Load the WLAN board file of this unit's sales region, chosen as stock does.
+# Stock cnss2 asks hwid for get_hw_country_version(), which is the
+# bootloader's hwid.hwid_value >> 20: 1 is an international unit and loads
+# bd_p81gl.elf; any other value loads bd_p81.elf. bd_p81.elf is the default
+# ath12k board.bin. For an international unit the firmware loader searches
+# the directory holding bd_p81gl.elf first, so ath12k finds that board.bin;
+# nothing else lives there. Runs before udev can load ath12k.
+# Arguments (for tests only): command line file, firmware path parameter,
+# international firmware directory.
+set -eu
+cmdline=${1:-/proc/cmdline}
+parameter=${2:-/sys/module/firmware_class/parameters/path}
+global=${3:-/usr/lib/firmware/piano-region-gl}
+
+value=
+for argument in $(cat "$cmdline"); do
+    case $argument in
+        hwid.hwid_value=*) value=${argument#hwid.hwid_value=} ;;
+    esac
+done
+case $value in
+    0[xX]*)
+        digits=${value#0[xX]}
+        case $digits in ''|*[!0-9a-fA-F]*) exit 0 ;; esac
+        number=$((0x$digits)) ;;
+    ''|*[!0-9]*)
+        exit 0 ;;
+    *)
+        # Decimal, as the bootloader writes it; drop leading zeros (not octal).
+        digits=${value#"${value%%[!0]*}"}
+        number=$((${digits:-0})) ;;
+esac
+[ $((number >> 20)) -eq 1 ] || exit 0
+
+if [ ! -f "$global/ath12k/WCN7860/hw2.0/board.bin" ]; then
+    echo "international unit (hwid $value), but $global has no WCN7860 board file" >&2
+    exit 1
+fi
+printf '%s' "$global" > "$parameter"
+echo "international unit (hwid $value): WLAN board file from $global"

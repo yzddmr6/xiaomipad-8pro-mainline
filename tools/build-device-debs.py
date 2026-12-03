@@ -342,7 +342,7 @@ def main():
         ]
         package('piano-device-support', support,
                 'python3, python3-gi, python3-pyudev, libsystemd0, ir-keytable, openssl, device-tree-compiler, dracut, kmod, init-system-helpers, udev, systemd, libpam-modules, pkexec, polkitd, '
-                'piano-local-firmware (>= 0.7+os3.0.303.0)',
+                'piano-local-firmware (>= 0.9+os3.0.303.0)',
                 'Piano platform, touchscreen and persistent boot integration',
                 '#!/bin/sh\nset -e\nif [ "$1" = configure ]; then\n' + BOOT_PYCACHE +
                 ' systemd-sysusers /usr/lib/sysusers.d/piano-gunyah.conf /usr/lib/sysusers.d/piano-pen.conf\n'
@@ -357,7 +357,7 @@ def main():
                 ' deb-systemd-invoke stop piano-debug.service >/dev/null || true\n'
                 ' deb-systemd-helper purge piano-debug.service >/dev/null\n'
                 ' deb-systemd-helper enable piano-slot-success.service '
-                'piano-debug-timeout.service piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
+                'piano-debug-timeout.service piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service piano-wlan-region.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
                 # Shipped unit files change between versions (restart policy, dependencies);
                 # the running manager must read them before the next activation.
                 ' if [ -d /run/systemd/system ]; then systemctl --system daemon-reload >/dev/null || true; fi\n'
@@ -366,9 +366,9 @@ def main():
                 prerm='#!/bin/sh\nset -e\ncase "$1" in remove|upgrade|deconfigure)\n' + BOOT_PYCACHE + ';;\nesac\n'
                       'if [ "$1" = remove ]; then\n'
                       ' deb-systemd-invoke stop piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null || true\n'
-                      ' deb-systemd-helper disable piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\nfi\n',
+                      ' deb-systemd-helper disable piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service piano-wlan-region.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\nfi\n',
                 postrm='#!/bin/sh\nset -e\nif [ "$1" = purge ]; then\n'
-                       ' deb-systemd-helper purge piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
+                       ' deb-systemd-helper purge piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service piano-wlan-region.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
                        ' rm -- /var/lib/tablet-charge/behaviour 2>/dev/null || true\n'
                        ' rmdir /var/lib/tablet-charge 2>/dev/null || true\nfi\n',
                 recommends='openssh-server',  # developer mode only; piano-devmode refuses without sshd

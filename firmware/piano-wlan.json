@@ -2,8 +2,8 @@
   "schema": 1,
   "kind": "Pinned WCN7860 hw2.0 WLAN firmware identities for ath12k; not a redistribution license",
   "stock_build": "OS4.0.6.0.XPYCNXM",
-  "source": "modem FAT image of the OS4.0.6.0.XPYCNXM full OTA, image/peach directory, renamed to the ath12k request names: amss20.bin -> amss.bin, phy_ucode20.elf -> m3.bin, aux_ucode20.elf -> aux_ucode.bin, regdb_xiaomi.bin -> regdb.bin, qdss_trace_config_v2.cfg -> qdss.cfg, bd_p81.elf -> board.bin",
-  "selection": "board.bin is the stock China-region API 1 board file (bd_p81.elf) used as the fallback when no board-2.bin is present; qdss.cfg is only read by kernels carrying the QDSS download patches. The firmware reports an all-zero MAC address on this unit; the address comes from the per-device persist data at build time (never included here).",
+  "source": "modem FAT image of the OS4.0.6.0.XPYCNXM full OTA, image/peach directory, renamed to the ath12k request names: amss20.bin -> amss.bin, phy_ucode20.elf -> m3.bin, aux_ucode20.elf -> aux_ucode.bin, regdb_xiaomi.bin -> regdb.bin, qdss_trace_config_v2.cfg -> qdss.cfg, bd_p81.elf -> board.bin, bd_p81gl.elf -> piano-region-gl/ath12k/WCN7860/hw2.0/board.bin",
+  "selection": "board.bin is the stock China-region API 1 board file (bd_p81.elf) used as the fallback when no board-2.bin is present; piano-region-gl holds the international one (bd_p81gl.elf), which piano-wlan-region puts first in the firmware search path when hwid.hwid_value >> 20 is 1, the value stock cnss2 reads through get_hw_country_version(); qdss.cfg is only read by kernels carrying the QDSS download patches. The firmware reports an all-zero MAC address on this unit; the address comes from the per-device persist data at build time (never included here).",
   "files": {
     "ath12k/WCN7860/hw2.0/amss.bin": {
       "bytes": 6930496,
@@ -28,6 +28,10 @@
     "ath12k/WCN7860/hw2.0/regdb.bin": {
       "bytes": 24278,
       "sha256": "6d6e4dbfa1e657ec26062a9ad594a1e549606451463c120d8c2404b257777bec"
+    },
+    "piano-region-gl/ath12k/WCN7860/hw2.0/board.bin": {
+      "bytes": 125292,
+      "sha256": "7616e02e3116633fec7c3ad85a0b92bfa8f8f1d5ce19c07c0f6c8be30817b329"
     }
   }
 }

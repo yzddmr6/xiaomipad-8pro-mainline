@@ -33,7 +33,8 @@ PACKAGE = 'piano-local-firmware'
 # 0.7: includes the CDSP compute images and their split segments.
 # 0.8: Wi-Fi firmware from OS4.0.6.0.XPYCNXM (WLAN.GNG.1.0.c2-00047 build .92 instead of .78); every
 # other file is still OS3.0.303.0.WPYCNXM, the baseline the version names.
-VERSION = '0.8+os3.0.303.0'
+# 0.9: adds the international WLAN board file (bd_p81gl.elf) below piano-region-gl/.
+VERSION = '0.9+os3.0.303.0'
 SOURCE_DATE_EPOCH = 0
 
 

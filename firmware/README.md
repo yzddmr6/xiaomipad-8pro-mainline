@@ -22,6 +22,7 @@ Per-unit data is excluded under the [distribution policy](#distribution-policy).
 | `qcom/sm8750/` | `vpu35_4v.mbn` (signed ELF32) | `qcom-iris` (SM8750 VPU35) | `odm_a`, `firmware/vpu35_4v.mbn` | `piano-iris.json` |
 | `qca/` | 27: `gngbtfw20.mbn`, `gngbtnv20.bin` and 25 board-specific `gngbtnv20.bXX` | `hci_qca` (WCN7860 Bluetooth, ROM 0x20) | `bluetooth_a` FAT, `image/` | `piano-bluetooth-rom20.json` |
 | `ath12k/WCN7860/hw2.0/` | `amss.bin`, `m3.bin`, `aux_ucode.bin`, `regdb.bin`, `qdss.cfg`, `board.bin` | `ath12k` (WCN7860 Wi-Fi) | OS4.0.6.0 `modem` FAT, `image/peach/` | `piano-wlan.json` |
+| `piano-region-gl/ath12k/WCN7860/hw2.0/` | `board.bin` (international board file) | `ath12k` on international units | OS4.0.6.0 `modem` FAT, `image/peach/` | `piano-wlan.json` |
 | `novatek/piano/` | `novatek_nt36532_piano_fw_csot.bin`, `novatek_nt36532_piano_fw_boe.bin` (CSOT and BOE panels; the driver picks one by panel ID) | `nt36532e-thp` (touch) | `odm_a`, `firmware/` | `piano-input.json` |
 | `nanosic/piano/` | `MCU_Upgrade.bin` | `hid-nanosic` (keyboard bridge) | `odm_a`, `firmware/` | `piano-input.json` |
 | `foursemi/piano/` | `fs19xx.fsm` (register preset of the four amplifiers) | `snd-soc-fs19xx` (speaker amplifiers) | `odm_a`, `firmware/` | `piano-audio.json` |
@@ -29,8 +30,10 @@ Per-unit data is excluded under the [distribution policy](#distribution-policy).
 
 Each lock pins the name, size and SHA-256 of its files. `piano-os3.0.303.0.json` also pins the CDSP
 images and service maps of the same build. They are not shipped because the current kernel does not
-load them. `board.bin` is the stock board file for the China region (`bd_p81.elf`). Units sold for
-other regions use a different stock board file.
+load them. `board.bin` is the stock board file for the China region (`bd_p81.elf`);
+`piano-region-gl/.../board.bin` is the international one (`bd_p81gl.elf`). As on stock, a unit whose
+bootloader reports `hwid.hwid_value >> 20` = 1 is international: `piano-wlan-region.service` then puts
+`piano-region-gl` first in the firmware search path before ath12k loads.
 
 **Not included:**
 - touch calibration, which `tools/extract-thp-calibration.py` generates per device;
