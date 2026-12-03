@@ -20,6 +20,7 @@ import re
 import shutil
 import struct
 import subprocess
+import tempfile
 import uuid
 import zlib
 
@@ -69,10 +70,10 @@ def native_kms_enabled(dtb):
 
 
 def ram_image_size(kernel, initrd, dtb, profile):
-    """V2 header and three page-aligned payloads, with no second stage."""
+    """V2 header and three page-aligned payloads (paths or bytes), with no second stage."""
     page = profile['vendor_boot']['page_size']
-    size = page + sum((path.stat().st_size + page - 1) // page * page
-                      for path in (kernel, initrd, dtb))
+    size = page + sum(((len(x) if isinstance(x, bytes) else x.stat().st_size) + page - 1) // page * page
+                      for x in (kernel, initrd, dtb))
     # A successful Fastboot download is not evidence that ABL can boot it.
     # Keep RAM images strictly below this unit's verified boot partition size.
     if size >= profile['boot']['capacity']:
@@ -81,22 +82,27 @@ def ram_image_size(kernel, initrd, dtb, profile):
     return size
 
 
-def empty_ramdisk():
-    """gzip of an empty newc archive, byte-identical on every Python version.
+def gzip_member(data):
+    """One gzip member of data, byte-identical on every Python version.
 
     gzip.compress() wrote OS byte 0x03 under Python 3.12 and 0xff under 3.14,
-    so init_boot.img depended on the interpreter. The header is written here
-    with mtime 0, XFL 2 (level 9) and OS 3, the bytes of the 3.12-built release
+    so images depended on the interpreter. The header is written here with
+    mtime 0, XFL 2 (level 9) and OS 3, the bytes of the 3.12-built release
     set; the body is zlib's raw deflate at level 9.
     """
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -zlib.MAX_WBITS)
+    body = deflate.compress(data) + deflate.flush()
+    return (b'\x1f\x8b\x08\x00' + struct.pack('<I', 0) + b'\x02\x03' + body +
+            struct.pack('<II', zlib.crc32(data) & 0xffffffff, len(data) & 0xffffffff))
+
+
+def empty_ramdisk():
+    """gzip of an empty newc archive (init_boot.img's ramdisk)."""
     name = b'TRAILER!!!\0'
     blob = b'070701' + b''.join(f'{n:08x}'.encode() for n in
                               (0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, len(name), 0)) + name
     blob += b'\0' * (-len(blob) % 4)
-    deflate = zlib.compressobj(9, zlib.DEFLATED, -zlib.MAX_WBITS)
-    body = deflate.compress(blob) + deflate.flush()
-    return (b'\x1f\x8b\x08\x00' + struct.pack('<I', 0) + b'\x02\x03' + body +
-            struct.pack('<II', zlib.crc32(blob) & 0xffffffff, len(blob)))
+    return gzip_member(blob)
 
 
 def main():
@@ -159,7 +165,12 @@ def main():
     for name in ('boot', 'init_boot', 'vendor_boot'):
         if profile[name]['header_version'] != 4 or profile[name]['capacity'] <= 0:
             p.error('Expected verified stock v4 geometry')
-    ram_image_size(a.kernel, a.initrd, a.dtb, profile)
+    # The RAM check carries the same Image gzip-compressed, which piano's ABL
+    # inflates: with BTF and tracing (7.4, piano113) the 62 MB Image and the
+    # dracut initrd no longer fit under the boot partition size uncompressed.
+    # boot.img keeps the uncompressed Image.
+    ram_kernel = gzip_member(a.kernel.read_bytes())
+    ram_image_size(ram_kernel, a.initrd, a.dtb, profile)
     if a.native_display and a.keyboard_transport:
         p.error('Select one RAM experiment')
     if a.native_display or a.keyboard_transport:
@@ -305,7 +316,7 @@ def main():
         cmdline += ' modprobe.blacklist=' + a.modprobe_blacklist
     if len(cmdline.encode()) > RAM_CMDLINE_MAX:
         raise ValueError(f'command line is {len(cmdline.encode())} bytes; the RAM check keeps only 511')
-    ram_bytes = ram_image_size(a.kernel, a.initrd, dtb, profile)
+    ram_bytes = ram_image_size(ram_kernel, a.initrd, dtb, profile)
     empty = out / 'empty.cpio.gz'
     empty.write_bytes(empty_ramdisk())
     mk = ['python3', str(a.mkbootimg)]
@@ -340,9 +351,12 @@ def main():
             raise ValueError('Signed image must occupy the complete partition')
         outputs[name] = {'file': image.name, 'bytes': image.stat().st_size, 'sha256': sha(image)}
     ram = out / 'boot-ram-check.img'
-    subprocess.run(mk + ['--header_version', '2', '--pagesize', str(vendor['page_size'])] + offsets +
-                   ['--kernel', str(a.kernel), '--ramdisk', str(a.initrd), '--dtb', str(dtb),
-                    '--cmdline', cmdline, '--output', str(ram)], check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        kernel_gz = Path(tmp) / 'Image.gz'
+        kernel_gz.write_bytes(ram_kernel)
+        subprocess.run(mk + ['--header_version', '2', '--pagesize', str(vendor['page_size'])] + offsets +
+                       ['--kernel', str(kernel_gz), '--ramdisk', str(a.initrd), '--dtb', str(dtb),
+                        '--cmdline', cmdline, '--output', str(ram)], check=True)
     if ram.stat().st_size != ram_bytes:
         raise ValueError('RAM image size differs from its admitted v2 layout')
     manifest = {'kind': 'piano-persistent-v4', 'kernel_release': release, 'native_kms': native_kms,
@@ -354,7 +368,7 @@ def main():
                 'private_bt_address_injected': bool(a.bt_address_file),
                 'private_wlan_address_injected': bool(a.wlan_address_file), 'effective_dtb_sha256': sha(dtb),
                 'outputs': outputs, 'ram_image': {'file': ram.name, 'sha256': sha(ram),
-                                                 'bytes': ram_bytes,
+                                                 'bytes': ram_bytes, 'kernel': 'gzip',
                                                  'boot_partition_bytes': profile['boot']['capacity']},
                 'scope': 'Image construction only; cold boot and recovery must be verified on piano'}
     if a.debug_boot_trace:

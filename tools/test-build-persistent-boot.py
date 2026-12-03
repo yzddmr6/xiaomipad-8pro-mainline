@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -112,17 +113,21 @@ class RootAndSerial(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             fake_inputs(d)
-            # 12 KiB kernel + 4 KiB each for header, ramdisk and DTB.
+            # 4 KiB each for header, gzip kernel (the 8 KiB Image compressed), ramdisk and DTB.
             profile = json.loads((d / 'profile.json').read_text())
-            for capacity in (24575, 24576):
+            for capacity in (16383, 16384):
                 profile['boot']['capacity'] = capacity
                 (d / 'profile.json').write_text(json.dumps(profile))
                 result = build(d, '--root-partlabel', 'linux_rootfs', '--no-serial')
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn('RAM image 24576 bytes must stay under the boot partition size', result.stderr)
+                self.assertIn('RAM image 16384 bytes must stay under the boot partition size', result.stderr)
                 self.assertFalse((d / 'out').exists())
-            profile['boot']['capacity'] = 24577
-            self.assertEqual(load().ram_image_size(d / 'Image', d / 'initrd', d / 'dtb', profile), 24576)
+            profile['boot']['capacity'] = 16385
+            tool = load()
+            kernel = tool.gzip_member((d / 'Image').read_bytes())
+            self.assertEqual(tool.ram_image_size(kernel, d / 'initrd', d / 'dtb', profile), 16384)
+            with self.assertRaisesRegex(ValueError, 'RAM image 24576 bytes'):
+                tool.ram_image_size(d / 'Image', d / 'initrd', d / 'dtb', profile)
 
     def test_root_options_are_exclusive_and_validated(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -154,6 +159,13 @@ class RootAndSerial(unittest.TestCase):
                              ('PARTLABEL=linux_rootfs', None, False))
             header = (d / 'set/boot.img').read_bytes()[:4096]
             self.assertIn(manifest['cmdline'].encode(), header)
+            # boot.img carries the Image itself, the v2 RAM check the same Image gzip-compressed.
+            image = (d / 'Image').read_bytes()
+            boot = (d / 'set/boot.img').read_bytes()
+            self.assertEqual(boot[4096:4096 + struct.unpack_from('<I', boot, 8)[0]], image)
+            ram = (d / 'set/boot-ram-check.img').read_bytes()
+            self.assertEqual(gzip.decompress(ram[4096:4096 + struct.unpack_from('<I', ram, 8)[0]]), image)
+            self.assertEqual(manifest['ram_image']['kernel'], 'gzip')
 
     @unittest.skipUnless(MKBOOTIMG.is_file() and AVBTOOL, 'needs tools/local/aosp-mkbootimg and AVBTOOL')
     def test_unit_set_keeps_partuuid_and_serial(self):
