@@ -245,14 +245,15 @@ def main():
         support = stages / 'piano-device-support'
         shutil.copytree(repo / 'packaging/piano-device-support', support, ignore=untracked)
         tree(repo / 'packaging/piano-device-support', support, '.')
-        shared = repo / 'device/charge-policy'
-        shutil.copytree(shared, support, dirs_exist_ok=True, ignore=untracked)
-        tree(shared, support, '.')
-        # Package the shared files with the same modes on both boards, regardless of checkout umask.
-        for source in shared.rglob('*'):
-            if source.is_file():
-                installed = support / source.relative_to(shared)
-                installed.chmod(0o755 if source.stat().st_mode & 0o111 else 0o644)
+        # Trees the OnePlus Pad 2 Pro packages byte for byte: charge policy and text input.
+        for shared in (repo / 'device/charge-policy', repo / 'device/text-input'):
+            shutil.copytree(shared, support, dirs_exist_ok=True, ignore=untracked)
+            tree(shared, support, '.')
+            # Package the shared files with the same modes on both boards, regardless of checkout umask.
+            for source in shared.rglob('*'):
+                if source.is_file():
+                    installed = support / source.relative_to(shared)
+                    installed.chmod(0o755 if source.stat().st_mode & 0o111 else 0o644)
         for p in support.rglob('*'):
             if p.is_file() and p.read_bytes().startswith(b'#!'):
                 p.chmod(0o755)
@@ -299,6 +300,11 @@ def main():
         busybox = re.search(r'^package=busybox-static_(\S+)_arm64\.deb$',
                             (repo / 'tools/fetch-busybox-arm64.sh').read_text(), re.M).group(1)
         support_third_party = [
+            (('usr/share/gnome-shell/extensions/kimpanel@kde.org/*',
+              'usr/share/glib-2.0/schemas/org.gnome.shell.extensions.kimpanel.gschema.xml'),
+             'Weng Xuetian and the kimpanel contributors', 'GPL-2.0-or-later',
+             'The kimpanel GNOME Shell extension, wengxt/gnome-shell-extension-kimpanel b1e7718, as its\n'
+             'CMake install lays it out (metadata.json from metadata.json.in); see NOTICE.'),
             (('usr/libexec/piano-keyboard-auth',),
              'map220v; ianchb; Qualcomm Technologies, Inc. and/or its subsidiaries; Qualcomm Innovation Center, Inc.; '
              'Laurence Lundblade and the QCBOR contributors; ' + PROJECT, 'BSD-3-Clause-Clear AND BSD-3-Clause',

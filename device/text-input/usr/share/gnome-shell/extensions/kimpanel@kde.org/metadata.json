@@ -1,0 +1,11 @@
+{
+"extension-id": "kimpanel",
+"shell-version": ["48", "49", "50"],
+"uuid": "kimpanel@kde.org",
+"name": "Input Method Panel",
+"description": "Input Method Panel using KDE's kimpanel protocol for Gnome-Shell", 
+"url": "https://github.com/wengxt/gnome-shell-extension-kimpanel",
+"locale": "/usr/share/locale",
+"gettext-domain": "gnome-shell-extensions-kimpanel",
+"settings-schema": "org.gnome.shell.extensions.kimpanel"
+}
