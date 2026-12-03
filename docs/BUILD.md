@@ -15,7 +15,7 @@ qemu-aarch64 binfmt_misc 处理程序的 x86_64（Ubuntu 的 `qemu-user-static` 
 
 | 阶段 | 工具 |
 |---|---|
-| 内核 | Git、Python 3、GCC、AArch64 GNU 交叉编译器、make、bc、bison、flex、pkg-config、OpenSSL 和 libelf 开发文件、gzip、cpio、kmod（`depmod`）、flock；ccache 可选 |
+| 内核 | Git、Python 3、GCC、AArch64 GNU 交叉编译器、make、bc、bison、flex、pkg-config、OpenSSL 和 libelf 开发文件、pahole（生成 BTF 类型信息）、gzip、cpio、kmod（`depmod`）、flock；ccache 可选 |
 | 启动 DTB 与镜像组 | `device-tree-compiler`（`fdtget`、`fdtput`）、`python3-libfdt`、AOSP libufdt 的 `ufdt_apply_overlay`、AOSP `avbtool.py`（[版本锁](../tools/aosp-avb.json)）、`openssl` |
 | 软件包 | `dpkg-deb`、`python3-debian`、`g++-13-aarch64-linux-gnu`、`nlohmann-json3-dev`、`qemu-user-static`、`m4`、`alsatplg` |
 | Mesa | Meson 1.9、Ninja、Mako、PyYAML、Python packaging、Bison、Flex、原生 `glslangValidator`、ARM64 GCC/G++ 交叉工具链，以及指定 ARM64 sysroot 的 Meson cross file；sysroot 使用 Ubuntu 26.04 的 libdrm、zlib、zstd、expat、Wayland 1.24、wayland-protocols、X11/XCB 开发包 |

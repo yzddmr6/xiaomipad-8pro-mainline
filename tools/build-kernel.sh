@@ -88,6 +88,12 @@ fi
 	echo 'Commit or snapshot tracked kernel changes before building.' >&2
 	exit 1
 }
+# The desktop configuration generates BTF type information from DWARF, which
+# needs pahole; without it Kconfig silently drops CONFIG_DEBUG_INFO_BTF.
+pahole_version=$(pahole --version 2>/dev/null) || {
+	echo 'pahole is required (Ubuntu package pahole): the kernel configuration generates BTF.' >&2
+	exit 1
+}
 export ARCH=arm64 CROSS_COMPILE="$cross"
 export KBUILD_BUILD_USER=yzddmr6 KBUILD_BUILD_HOST=xiaomipad-8pro-mainline KBUILD_BUILD_VERSION=1-yzddmr6
 export KBUILD_BUILD_TIMESTAMP
@@ -144,7 +150,7 @@ if [[ $config_only == 1 ]]; then
 	exit 0
 fi
 
-printf 'Building %s with %s (%s jobs)\n' "$head" "$toolchain" "$jobs"
+printf 'Building %s with %s, pahole %s (%s jobs)\n' "$head" "$toolchain" "$pahole_version" "$jobs"
 module_target=()
 if [[ $modules == 1 ]]; then
 	grep -Fxq CONFIG_MODULES=y "$out/.config" || { echo 'Modules require CONFIG_MODULES=y' >&2; exit 1; }

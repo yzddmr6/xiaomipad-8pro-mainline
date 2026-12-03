@@ -15,7 +15,7 @@ Commands run from the root of this repository.
 
 | Stage | Tools |
 |---|---|
-| Kernel | Git, Python 3, GCC, an AArch64 GNU cross compiler, make, bc, bison, flex, pkg-config, OpenSSL and libelf development files, gzip, cpio, kmod (`depmod`), flock; ccache optional |
+| Kernel | Git, Python 3, GCC, an AArch64 GNU cross compiler, make, bc, bison, flex, pkg-config, OpenSSL and libelf development files, pahole (generates the BTF type information), gzip, cpio, kmod (`depmod`), flock; ccache optional |
 | Boot DTB and boot set | `device-tree-compiler` (`fdtget`, `fdtput`), `python3-libfdt`, AOSP libufdt `ufdt_apply_overlay`, AOSP `avbtool.py` ([lock](../tools/aosp-avb.json)), `openssl` |
 | Packages | `dpkg-deb`, `python3-debian`, `g++-13-aarch64-linux-gnu`, `nlohmann-json3-dev`, `qemu-user-static`, `m4`, `alsatplg` |
 | Mesa | Meson 1.9, Ninja, Mako, PyYAML, Python packaging, Bison, Flex, a native `glslangValidator`, an ARM64 GCC/G++ cross toolchain, and a Meson cross file with an explicit ARM64 sysroot (libdrm, zlib, zstd, expat, Wayland 1.24 and wayland-protocols, X11/XCB development packages from Ubuntu 26.04) |
