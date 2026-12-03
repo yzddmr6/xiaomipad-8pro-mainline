@@ -5,6 +5,10 @@ Fill in every section (CONTRIBUTING.en.md); write "N/A" with a reason where a se
 
 <!-- 解决什么问题（链接 issue），改了什么，用户能看到什么变化 / What problem (link the issue), what changed, what users will see -->
 
+## 根因 / Root cause
+
+<!-- 根因一句话，附证据（日志、寄存器读数、源码行）和追问链；改在哪一层、为什么是这一层；同一根因的其他地方 / The root cause in one sentence with its evidence (log, register reading, source line) and the chain of whys; the layer changed and why; other places with the same cause -->
+
 ## 范围与基线 / Scope and base
 
 - 主题（一个 PR 一个）/ Topic (one per PR):
@@ -19,6 +23,10 @@ Fill in every section (CONTRIBUTING.en.md); write "N/A" with a reason where a se
 ## AI 协助 / AI assistance
 
 <!-- 实际使用的工具和模型（如 Claude Code + Claude Opus 5.5）及用在哪些部分，与提交里的 `Co-Authored-By:` 尾注一致；没用写“无” / Tools and models actually used (for example Claude Code with Claude Opus 5.5) and what for, matching the `Co-Authored-By:` trailers of the commits; "none" if none -->
+
+## 自审 / Self-review
+
+<!-- 审查用的模型和结论（ACCEPT / REVISE / REJECT）；没采纳的意见及理由 / The reviewing model and its verdict; objections not taken, with reasons -->
 
 ## 验证 / Validation
 
