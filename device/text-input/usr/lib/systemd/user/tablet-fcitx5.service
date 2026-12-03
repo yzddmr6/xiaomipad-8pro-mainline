@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# Fcitx 5 in the place GNOME gives IBus (org.freedesktop.IBus.session.GNOME.service),
+# when the user chose it (see /usr/libexec/tablet-input-method). Fcitx 5 serves
+# the IBus protocol to GNOME Shell, so the Shell, Wayland clients and Xwayland
+# keep their IBus paths; the kimpanel extension draws its candidates.
+[Unit]
+Description=Fcitx 5 input method for GNOME
+Documentation=man:im-config(8)
+CollectMode=inactive-or-failed
+Requisite=gnome-session-initialized.target
+After=gnome-session-initialized.target
+PartOf=gnome-session-initialized.target
+Before=gnome-session.target org.freedesktop.IBus.session.GNOME.service
+# Not on the login screen (the rule GDM uses for its greeter sessions).
+ConditionGroup=!gdm
+ConditionPathExists=/usr/bin/fcitx5
+
+[Service]
+Type=dbus
+BusName=org.fcitx.Fcitx5
+ExecCondition=/usr/libexec/tablet-input-method
+ExecStart=/usr/bin/fcitx5
+Restart=on-abnormal
+TimeoutStopSec=5
+Slice=session.slice

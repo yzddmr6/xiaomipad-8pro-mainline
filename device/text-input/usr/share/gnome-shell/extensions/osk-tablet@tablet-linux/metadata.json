@@ -1,0 +1,11 @@
+{
+  "uuid": "osk-tablet@tablet-linux",
+  "name": "Tablet on-screen keyboard",
+  "description": "Stretches the GNOME Shell 50 on-screen keyboard across the whole width of a tablet screen, shows arrow keys in text fields while number, PIN, e-mail and URL fields keep their own keyboards, lets held keys repeat, keeps Ctrl latched over Shift, hands every key to the running input method (IBus or Fcitx 5), lists the Fcitx 5 input methods in the language menu and adds an editing row: Esc, Tab, select all, cut, copy, paste and a clearable clipboard history kept in memory only, without passwords from password managers. Off by default: gnome-extensions enable osk-tablet@tablet-linux",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user"
+  ]
+}

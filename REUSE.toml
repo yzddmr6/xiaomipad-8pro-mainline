@@ -10,6 +10,7 @@ path = [
   "firmware/ath12k/WCN7860/hw2.0/m3.bin",
   "firmware/ath12k/WCN7860/hw2.0/qdss.cfg",
   "firmware/ath12k/WCN7860/hw2.0/regdb.bin",
+  "firmware/piano-region-gl/ath12k/WCN7860/hw2.0/board.bin",
   "firmware/foursemi/piano/fs19xx.fsm",
   "firmware/nanosic/piano/MCU_Upgrade.bin",
   "firmware/novatek/piano/novatek_nt36532_piano_fw_boe.bin",

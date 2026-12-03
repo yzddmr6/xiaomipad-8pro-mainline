@@ -15,6 +15,7 @@
         "snapd-prompting@canonical.com",
         "snapd-search-provider@canonical.com",
         "web-search-provider@ubuntu.com",
-        "charge-indicator@tablet-linux"
+        "charge-indicator@tablet-linux",
+        "kimpanel@kde.org"
     ]
 }

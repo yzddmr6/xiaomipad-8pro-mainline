@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Exit 0 when this GNOME session should run Fcitx 5 in place of IBus.
+#
+# GNOME starts IBus itself (org.freedesktop.IBus.session.GNOME.service) and
+# Ubuntu's im-config does nothing on Wayland: its automatic mode always leaves
+# GNOME to IBus, and its launcher there is /usr/bin/true. So the choice made
+# with im-config is read here, in im-config's own order: the user's
+# ~/.xinputrc, else the system's /etc/X11/xinit/xinputrc.
+#   run_im fcitx5                        -> Fcitx 5
+#   any other input method (ibus, none)  -> GNOME's IBus, unchanged
+#   default/auto/cjkv or no choice       -> Fcitx 5 if it is installed: a user
+#                                           who installed it (WowType, Rime,
+#                                           Sogou) means to use it
+set -u
+
+mode() {
+    sed -n 's/^[[:space:]]*run_im[[:space:]][[:space:]]*\([^[:space:]#]*\).*/\1/p' "$1" 2>/dev/null | tail -n 1
+}
+
+choice=
+for rc in "${HOME:-/nonexistent}/.xinputrc" /etc/X11/xinit/xinputrc; do
+    if [ -r "$rc" ]; then
+        choice=$(mode "$rc")
+        break
+    fi
+done
+if [ "$choice" = default ] && [ -r /etc/default/im-config ]; then
+    choice=$(sed -n 's/^[[:space:]]*IM_CONFIG_DEFAULT_MODE=["'\'']\{0,1\}\([^"'\''[:space:]]*\).*/\1/p' /etc/default/im-config | tail -n 1)
+fi
+
+case "$choice" in
+    fcitx5) exit 0 ;;
+    ''|default|auto|cjkv) [ -x /usr/bin/fcitx5 ] && exit 0 ;;
+esac
+exit 1

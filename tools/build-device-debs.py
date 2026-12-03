@@ -177,6 +177,11 @@ def main():
             if body:
                 (control / name_script).write_text(body)
                 (control / name_script).chmod(0o755)
+        # Directories and executables ship 0755, other files 0644, whatever the
+        # build host's umask and checkout modes were.
+        for p in (root, *root.rglob('*')):
+            if not p.is_symlink():
+                p.chmod(0o755 if p.is_dir() or p.stat().st_mode & 0o111 else 0o644)
         owned = {str(p.relative_to(root)): sha(p) for p in root.rglob('*')
                  if p.is_file() and not p.is_symlink() and not p.is_relative_to(control)}
         deb = a.output / f'{name}_{a.version}_arm64.deb'
@@ -245,14 +250,15 @@ def main():
         support = stages / 'piano-device-support'
         shutil.copytree(repo / 'packaging/piano-device-support', support, ignore=untracked)
         tree(repo / 'packaging/piano-device-support', support, '.')
-        shared = repo / 'device/charge-policy'
-        shutil.copytree(shared, support, dirs_exist_ok=True, ignore=untracked)
-        tree(shared, support, '.')
-        # Package the shared files with the same modes on both boards, regardless of checkout umask.
-        for source in shared.rglob('*'):
-            if source.is_file():
-                installed = support / source.relative_to(shared)
-                installed.chmod(0o755 if source.stat().st_mode & 0o111 else 0o644)
+        # Trees the OnePlus Pad 2 Pro packages byte for byte: charge policy and text input.
+        for shared in (repo / 'device/charge-policy', repo / 'device/text-input'):
+            shutil.copytree(shared, support, dirs_exist_ok=True, ignore=untracked)
+            tree(shared, support, '.')
+            # Package the shared files with the same modes on both boards, regardless of checkout umask.
+            for source in shared.rglob('*'):
+                if source.is_file():
+                    installed = support / source.relative_to(shared)
+                    installed.chmod(0o755 if source.stat().st_mode & 0o111 else 0o644)
         for p in support.rglob('*'):
             if p.is_file() and p.read_bytes().startswith(b'#!'):
                 p.chmod(0o755)
@@ -299,6 +305,11 @@ def main():
         busybox = re.search(r'^package=busybox-static_(\S+)_arm64\.deb$',
                             (repo / 'tools/fetch-busybox-arm64.sh').read_text(), re.M).group(1)
         support_third_party = [
+            (('usr/share/gnome-shell/extensions/kimpanel@kde.org/*',
+              'usr/share/glib-2.0/schemas/org.gnome.shell.extensions.kimpanel.gschema.xml'),
+             'Weng Xuetian and the kimpanel contributors', 'GPL-2.0-or-later',
+             'The kimpanel GNOME Shell extension, wengxt/gnome-shell-extension-kimpanel b1e7718, as its\n'
+             'CMake install lays it out (metadata.json from metadata.json.in); see NOTICE.'),
             (('usr/libexec/piano-keyboard-auth',),
              'map220v; ianchb; Qualcomm Technologies, Inc. and/or its subsidiaries; Qualcomm Innovation Center, Inc.; '
              'Laurence Lundblade and the QCBOR contributors; ' + PROJECT, 'BSD-3-Clause-Clear AND BSD-3-Clause',
@@ -331,7 +342,7 @@ def main():
         ]
         package('piano-device-support', support,
                 'python3, python3-gi, python3-pyudev, libsystemd0, ir-keytable, openssl, device-tree-compiler, dracut, kmod, init-system-helpers, udev, systemd, libpam-modules, pkexec, polkitd, '
-                'piano-local-firmware (>= 0.7+os3.0.303.0)',
+                'piano-local-firmware (>= 0.9+os3.0.303.0)',
                 'Piano platform, touchscreen and persistent boot integration',
                 '#!/bin/sh\nset -e\nif [ "$1" = configure ]; then\n' + BOOT_PYCACHE +
                 ' systemd-sysusers /usr/lib/sysusers.d/piano-gunyah.conf /usr/lib/sysusers.d/piano-pen.conf\n'
@@ -346,7 +357,7 @@ def main():
                 ' deb-systemd-invoke stop piano-debug.service >/dev/null || true\n'
                 ' deb-systemd-helper purge piano-debug.service >/dev/null\n'
                 ' deb-systemd-helper enable piano-slot-success.service '
-                'piano-debug-timeout.service piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
+                'piano-debug-timeout.service piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service piano-wlan-region.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
                 # Shipped unit files change between versions (restart policy, dependencies);
                 # the running manager must read them before the next activation.
                 ' if [ -d /run/systemd/system ]; then systemctl --system daemon-reload >/dev/null || true; fi\n'
@@ -355,9 +366,9 @@ def main():
                 prerm='#!/bin/sh\nset -e\ncase "$1" in remove|upgrade|deconfigure)\n' + BOOT_PYCACHE + ';;\nesac\n'
                       'if [ "$1" = remove ]; then\n'
                       ' deb-systemd-invoke stop piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null || true\n'
-                      ' deb-systemd-helper disable piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\nfi\n',
+                      ' deb-systemd-helper disable piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service piano-wlan-region.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\nfi\n',
                 postrm='#!/bin/sh\nset -e\nif [ "$1" = purge ]; then\n'
-                       ' deb-systemd-helper purge piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
+                       ' deb-systemd-helper purge piano-emergency-android.service piano-pen-radio.service piano-keyboard-auth.service piano-wlan-region.service tablet-charge-sample.timer tablet-charge-events.service >/dev/null\n'
                        ' rm -- /var/lib/tablet-charge/behaviour 2>/dev/null || true\n'
                        ' rmdir /var/lib/tablet-charge 2>/dev/null || true\nfi\n',
                 recommends='openssh-server',  # developer mode only; piano-devmode refuses without sshd
