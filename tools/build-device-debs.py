@@ -177,6 +177,11 @@ def main():
             if body:
                 (control / name_script).write_text(body)
                 (control / name_script).chmod(0o755)
+        # Directories and executables ship 0755, other files 0644, whatever the
+        # build host's umask and checkout modes were.
+        for p in (root, *root.rglob('*')):
+            if not p.is_symlink():
+                p.chmod(0o755 if p.is_dir() or p.stat().st_mode & 0o111 else 0o644)
         owned = {str(p.relative_to(root)): sha(p) for p in root.rglob('*')
                  if p.is_file() and not p.is_symlink() and not p.is_relative_to(control)}
         deb = a.output / f'{name}_{a.version}_arm64.deb'
