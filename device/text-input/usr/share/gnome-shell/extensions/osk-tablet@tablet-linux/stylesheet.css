@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+.tablet-osk-edit-bar {
+    spacing: 4px;
+    height: 40pt;
+    padding: 0 0 4px 0;
+}
+
+/* Same outer height as the editing row, whose place it takes. */
+#keyboard .word-suggestions {
+    height: 40pt;
+    min-height: 40pt;
+    padding: 0 0 4px 0;
+}
+
+#keyboard .word-suggestions {
+    spacing: 4px;
+}
+
+#keyboard .word-suggestions StButton {
+    margin: 0;
+    font-size: 18pt;
+}
+
+.tablet-osk-edit-key {
+    min-height: 2em;
+}

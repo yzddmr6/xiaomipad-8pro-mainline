@@ -490,6 +490,10 @@ https://github.com/wengxt/gnome-shell-extension-kimpanel at
 b1e7718f445666cbe4e19ead8422f316e8cb3e39 (Weng Xuetian and contributors,
 GPL-2.0-or-later; COPYING is installed beside it), laid out as its CMake
 install does.
+The tablet on-screen keyboard extension (osk-tablet@tablet-linux,
+GPL-2.0-or-later) was contributed by Ethan13322836698 to the OnePlus Pad 2
+Pro project: https://github.com/yzddmr6/onepluspad-2pro-mainline/pull/35
+(783e402); the review changes are in this repository's history.
 
 Keyboard cover authentication (device/keyboard/auth)
 ---------------------------------------------------
