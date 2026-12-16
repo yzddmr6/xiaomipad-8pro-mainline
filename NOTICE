@@ -172,6 +172,12 @@ src/mesa/state_tracker/st_context.c. The latter is a local fix.
 mesa/turnip-gen8-tex-line-offset.patch is unchanged upstream commit
 7ea5e51c8a301a15202e28fef114e4c4055bc329, Rob Clark, 2026-08-31, MIT:
 https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/44151
+Freedreno framebuffer fetch patches, imported unchanged from duppjuzo's
+TB378FC Ubuntu port (MIT, see packaging/mesa/source.json in that project):
+mesa/freedreno-a7xx-fbfetch-blit-sync.patch, duppjuzo, 2026-11-26
+https://github.com/duppjuzo/tb378fc-ubuntu/commit/db1231777b3b968488320da9bb91bb0a3ff8fe4e
+mesa/freedreno-coherent-fbfetch-draw-sync.patch, duppjuzo, 2026-11-27
+https://github.com/duppjuzo/tb378fc-ubuntu/commit/8f36c7b84bb2a7342fd2eb17fd28549d4211c8c9
 The build wrapper and mesa/{check-device,egl-smoke,shared-context-stress}.c
 are project MIT. Generated Mesa binaries retain all upstream per-file licences.
 

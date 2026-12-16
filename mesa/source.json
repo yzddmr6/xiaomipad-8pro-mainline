@@ -80,6 +80,20 @@
       "upstream_commit": "5a9db0be64e090164930593c6cd13d08ad45123f",
       "origin": "https://gitlab.freedesktop.org/mesa/mesa/-/commit/5a9db0be64e090164930593c6cd13d08ad45123f",
       "license": "MIT"
+    },
+    {
+      "path": "mesa/freedreno-a7xx-fbfetch-blit-sync.patch",
+      "sha256": "2bab3c09ba7f2ace8852f57841ef5fd17eb6ac3413af9c8cc5bd28dd3408f650",
+      "origin": "https://github.com/duppjuzo/tb378fc-ubuntu/commit/db1231777b3b968488320da9bb91bb0a3ff8fe4e",
+      "exit_condition": "Remove when upstream synchronizes GMEM loads and clears before framebuffer fetch on A7XX+.",
+      "license": "MIT"
+    },
+    {
+      "path": "mesa/freedreno-coherent-fbfetch-draw-sync.patch",
+      "sha256": "9ae5dd9d8f43cf9ecb841f53bb7f8542e6472f4d961ad5d801d2cea6abfa6abf",
+      "origin": "https://github.com/duppjuzo/tb378fc-ubuntu/commit/8f36c7b84bb2a7342fd2eb17fd28549d4211c8c9",
+      "exit_condition": "Remove when upstream orders earlier color writes before coherent framebuffer fetch in the same batch.",
+      "license": "MIT"
     }
   ],
   "archive_url": "https://archive.mesa3d.org/mesa-26.2.6.tar.xz",

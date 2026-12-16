@@ -247,6 +247,14 @@ SPDX-License-Identifier = "GPL-3.0-only"
 
 [[annotations]]
 path = [
+  "mesa/freedreno-a7xx-fbfetch-blit-sync.patch",
+  "mesa/freedreno-coherent-fbfetch-draw-sync.patch",
+]
+SPDX-FileCopyrightText = "Mesa contributors and TB378FC port contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = [
   "mesa/piano-fixes.patch",
   "mesa/turnip-a8xx-word-reuse.patch",
 ]
